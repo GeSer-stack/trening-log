@@ -231,7 +231,7 @@ function driveReport(){return S.sessions.map(s=>{const p=planFor(s.date)[s.day],
 return {date:s.date,day:s.day,program:p.n,duration_min:s.dur?Math.round(s.dur/6)/10:null,sets_total:cnt,sets_per_min:s.dur&&cnt?r1(cnt/(s.dur/60)):null,
 exercises:p.e.filter(e=>s.ex[e.id]).map(e=>{const x=s.ex[e.id];return {id:e.id,name:e.n,unit:e.u==="с"?"sec":"reps",sets:x.s.map((v,i)=>{const r=x.r?x.r[i]:x.rir;return {n:i+1,value:v===""?null:+v,rir:(r===""||r==null)?null:+r}}),note:x.note||""}})}})}
 function driveData(){return JSON.stringify({v:2,app:"trening-log",saved:new Date().toISOString(),sessions:S.sessions,body:S.body,cfg:{len:S.cfg.len,auto:S.cfg.auto},report:driveReport()})}
-function parseBackup(c){const tries=[()=>c,()=>{const b=atob(c.replace(/\s/g,""));return new TextDecoder().decode(Uint8Array.from(b,ch=>ch.charCodeAt(0)))},()=>{const i=c.indexOf("{"),j=c.lastIndexOf("}");return c.slice(i,j+1)}];for(const t of tries){try{const o=JSON.parse(t());if(o&&o.app==="trening-log"&&Array.isArray(o.sessions))return o}catch(e){}}return null}
+function parseBackup(c){const tries=[()=>c,()=>c.replace(/^\uFEFF/,""),()=>c.replace(/\\([\[\]_])/g,"$1"),()=>{const b=atob(c.replace(/\s/g,""));return new TextDecoder().decode(Uint8Array.from(b,ch=>ch.charCodeAt(0)))},()=>{const i=c.indexOf("{"),j=c.lastIndexOf("}");return c.slice(i,j+1)}];for(const t of tries){try{const o=JSON.parse(t());if(o&&o.app==="trening-log"&&Array.isArray(o.sessions))return o}catch(e){}}return null}
 function fileSave(){
 const d=new Date(),p=n=>String(n).padStart(2,"0"),name="trening-log-"+ds(d)+"-"+p(d.getHours())+p(d.getMinutes())+".json";
 const blob=new Blob([driveData()],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");
@@ -247,11 +247,11 @@ S.body.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
 save();return {add,ab}}
 function fileOpen(file){
 const r=new FileReader();
-r.onload=()=>{const o=parseBackup(String(r.result));if(!o){dmsg("Це не файл копії журналу.");return}
+r.onload=()=>{const o=parseBackup(String(r.result));if(!o){dmsg("Не вдалося розпізнати файл «"+file.name+"» ("+file.size+" байт). Початок вмісту: "+String(r.result).slice(0,50));return}
 const m=mergeBackup(o);dmsg("Відновлено: тренувань +"+m.add+", замірів +"+m.ab+". Існуючі записи не змінювались.");render()};
 r.onerror=()=>dmsg("Не вдалося прочитати файл.");
 r.readAsText(file)}
-function driveBox(){return `<div class="xp"><b>Копія журналу у файл</b><div class="bb2" style="margin-top:6px"><button id="fsv">Зберегти у файл</button><button class="q" id="fop">Відкрити з файлу</button></div><input type="file" id="fin" accept=".json,application/json" hidden><p class="dmx" id="dm"></p></div>`}
+function driveBox(){return `<div class="xp"><b>Копія журналу у файл</b><div class="bb2" style="margin-top:6px"><button id="fsv">Зберегти у файл</button><button class="q" id="fop">Відкрити з файлу</button></div><input type="file" id="fin" hidden><p class="dmx" id="dm"></p></div>`}
 function wireDrive(){
 $("fsv").onclick=fileSave;
 $("fop").onclick=()=>$("fin").click();

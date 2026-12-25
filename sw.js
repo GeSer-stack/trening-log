@@ -1,5 +1,5 @@
 // Змінюйте номер версії при кожному оновленні файлів, щоб телефон узяв нову копію.
-const CACHE = "trening-v1";
+const CACHE = "trening-v2";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
