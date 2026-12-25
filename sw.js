@@ -1,5 +1,5 @@
 // Змінюйте номер версії при кожному оновленні файлів.
-const CACHE = "trening-v4";
+const CACHE = "trening-v5";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
