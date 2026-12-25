@@ -93,6 +93,8 @@ h1{font:700 30px/1.1 "Barlow Condensed",Impact,sans-serif;margin:4px 0 2px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .xp summary{cursor:pointer;color:var(--acc);font-weight:600;padding:6px 0}
 .xp details{margin-top:8px}
+.fl{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);font:600 15px Barlow,sans-serif;overflow:hidden}
+.fl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 </style>
 </head>
 <body>
@@ -233,7 +235,7 @@ function driveReport(){return S.sessions.map(s=>{const p=planFor(s.date)[s.day],
 return {date:s.date,day:s.day,program:p.n,duration_min:s.dur?Math.round(s.dur/6)/10:null,sets_total:cnt,sets_per_min:s.dur&&cnt?r1(cnt/(s.dur/60)):null,
 exercises:p.e.filter(e=>s.ex[e.id]).map(e=>{const x=s.ex[e.id];return {id:e.id,name:e.n,unit:e.u==="с"?"sec":"reps",sets:x.s.map((v,i)=>{const r=x.r?x.r[i]:x.rir;return {n:i+1,value:v===""?null:+v,rir:(r===""||r==null)?null:+r}}),note:x.note||""}})}})}
 function driveData(){return JSON.stringify({v:2,app:"trening-log",saved:new Date().toISOString(),sessions:S.sessions,body:S.body,cfg:{len:S.cfg.len,auto:S.cfg.auto},report:driveReport()})}
-function parseBackup(c){const tries=[()=>c,()=>c.replace(/^\uFEFF/,""),()=>c.replace(/\\([\[\]_])/g,"$1"),()=>{const b=atob(c.replace(/\s/g,""));return new TextDecoder().decode(Uint8Array.from(b,ch=>ch.charCodeAt(0)))},()=>{const i=c.indexOf("{"),j=c.lastIndexOf("}");return c.slice(i,j+1)}];for(const t of tries){try{const o=JSON.parse(t());if(o&&o.app==="trening-log"&&Array.isArray(o.sessions))return o}catch(e){}}return null}
+function parseBackup(c){const tries=[()=>c,()=>c.replace(/\s*[\r\n]+\s*/g,""),()=>c.replace(/\u00a0/g," "),()=>c.replace(/^\uFEFF/,""),()=>c.replace(/\\([\[\]_])/g,"$1"),()=>{const b=atob(c.replace(/\s/g,""));return new TextDecoder().decode(Uint8Array.from(b,ch=>ch.charCodeAt(0)))},()=>{const i=c.indexOf("{"),j=c.lastIndexOf("}");return c.slice(i,j+1)}];for(const t of tries){try{const o=JSON.parse(t());if(o&&o.app==="trening-log"&&Array.isArray(o.sessions))return o}catch(e){}}return null}
 function fileSave(){
 const d=new Date(),p=n=>String(n).padStart(2,"0"),name="trening-log-"+ds(d)+"-"+p(d.getHours())+p(d.getMinutes())+".json";
 const blob=new Blob([driveData()],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");
@@ -249,7 +251,8 @@ S.body.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
 save();return {add,ab}}
 function applyBackupText(txt,label){
 txt=String(txt);const o=parseBackup(txt);
-if(!o){dmsg("Не вдалося розпізнати вміст"+(label?" файлу «"+label+"»":"")+" ("+txt.length+" символів). Початок: "+txt.slice(0,50));return false}
+if(!o){let why="";try{const j=JSON.parse(txt.replace(/\s*[\r\n]+\s*/g,""));why=j&&j.app!=="trening-log"?" Це не копія журналу.":" У файлі немає списку тренувань."}catch(e){why=" Причина: "+e.message}
+dmsg("Не вдалося розпізнати вміст"+(label?" файлу «"+label+"»":"")+" ("+txt.length+" символів)."+why+" Кінець: "+txt.slice(-30));return false}
 const m=mergeBackup(o);dmsg("Відновлено: тренувань +"+m.add+", замірів +"+m.ab+". Існуючі записи не змінювались.");render();return true}
 function fileOpen(file){
 dmsg("Вибрано файл «"+file.name+"» ("+file.size+" байт), читаю…");
@@ -257,10 +260,9 @@ const r=new FileReader();
 r.onload=()=>applyBackupText(r.result,file.name);
 r.onerror=()=>dmsg("Не вдалося прочитати файл «"+file.name+"».");
 r.readAsText(file)}
-function driveBox(){return `<div class="xp"><b>Копія журналу у файл</b><div class="bb2" style="margin-top:6px"><button id="fsv">Зберегти у файл</button><button class="q" id="fop">Відкрити з файлу</button></div><input type="file" id="fin" hidden><p class="dmx" id="dm"></p><details><summary>Відновити вставленим текстом</summary><p class="dmx">Відкрийте файл копії будь-яким переглядачем тексту, скопіюйте весь вміст і вставте сюди.</p><textarea id="fpt" rows="4" placeholder="Вставте вміст файлу"></textarea><div class="bb2" style="margin-top:6px"><button id="fpb">Відновити з тексту</button></div></details><p class="dmx">Версія застосунку: 3</p></div>`}
+function driveBox(){return `<div class="xp"><b>Копія журналу у файл</b><div class="bb2" style="margin-top:6px"><button id="fsv">Зберегти у файл</button><label class="fl">Відкрити з файлу<input type="file" id="fin"></label></div><p class="dmx" id="dm"></p><details><summary>Відновити вставленим текстом</summary><p class="dmx">Відкрийте файл копії будь-яким переглядачем тексту, скопіюйте весь вміст і вставте сюди.</p><textarea id="fpt" rows="4" placeholder="Вставте вміст файлу"></textarea><div class="bb2" style="margin-top:6px"><button id="fpb">Відновити з тексту</button></div></details><p class="dmx">Версія застосунку: 4</p></div>`}
 function wireDrive(){
 $("fsv").onclick=fileSave;
-$("fop").onclick=()=>$("fin").click();
 $("fin").onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(f)fileOpen(f);else dmsg("Файл не вибрано.")};
 $("fpb").onclick=()=>{const t=$("fpt").value.trim();if(!t){dmsg("Спочатку вставте текст у поле.");return}applyBackupText(t,"")};
 dmsg(dmText||(S.cfg.lastFile?"Остання копія: "+new Date(S.cfg.lastFile).toLocaleString("uk-UA"):"Файл копії ще не створювався."))}
