@@ -199,7 +199,7 @@ function rirTxt(x){const r=x.r?x.r.map(v=>v===""||v==null?"–":v).join("/"):(x.
 const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const mon0=new Date(now);mon0.setDate(mon0.getDate()-(now.getDay()+6)%7);
 let xf=ds(mon0),xt=today;
-function exportBox(){return driveBox()+`<div class="xp"><div class="bb2"><button class="q" data-r="w0">Цей тиждень</button><button class="q" data-r="w1">Минулий</button><button class="q" data-r="all">Усе</button><button id="xc">Копіювати</button></div><textarea id="xo" readonly rows="9" aria-label="Експорт тренувань"></textarea></div>`}
+function exportBox(){return driveBox()+`<div class="xp"><div class="bb2"><button id="xc">Копіювати</button></div><textarea id="xo" readonly rows="9" aria-label="Експорт тренувань"></textarea></div>`}
 function genText(){
 const a=S.sessions.filter(s=>s.date>=xf&&s.date<=xt);
 if(!a.length)return "За період "+xf+" — "+xt+" тренувань немає.";
@@ -218,14 +218,9 @@ if(bb.length){o+="ЗАМІРИ ТІЛА\n"+bb.map(x=>x.date+": вага "+fx(x.w
 bt="\nbody_date,weight_kg,waist_cm,neck_cm,bodyfat_pct\n"+bb.map(x=>{const b=x.wa&&x.ne?bf(x):null;return [x.date,x.w??"",x.wa??"",x.ne??"",b==null?"":b.toFixed(1)].join(",")}).join("\n")+"\n"}
 return o+"CSV (для аналізу й графіків)\n"+c+bt}
 function wireExport(){wireDrive();const o=$("xo"),upd=()=>{o.value=genText()};
-const set=(a,b)=>{xf=a;xt=b;$("xf").value=a;$("xt").value=b;upd()};
 upd();
 $("xf").onchange=ev=>{if(ev.target.value){xf=ev.target.value;upd()}};
 $("xt").onchange=ev=>{if(ev.target.value){xt=ev.target.value;upd()}};
-document.querySelectorAll(".q").forEach(b=>b.onclick=()=>{const r=b.dataset.r;
-if(r==="w0")set(ds(mon0),today);
-else if(r==="w1"){const a=new Date(mon0),z=new Date(mon0);a.setDate(a.getDate()-7);z.setDate(z.getDate()-1);set(ds(a),ds(z))}
-else set(S.sessions.length?S.sessions[0].date:today,today)});
 $("xc").onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(o.value);ok=true}catch(e){o.focus();o.select();try{ok=document.execCommand("copy")}catch(_){}}
 $("xc").textContent=ok?"Скопійовано":"Виділено, скопіюйте вручну";setTimeout(()=>$("xc").textContent="Копіювати",2000)}}
 S.body=S.body||[];
@@ -261,14 +256,14 @@ r.onload=()=>applyBackupText(r.result,file.name);
 r.onerror=()=>dmsg("Не вдалося прочитати файл «"+file.name+"».");
 r.readAsText(file)}
 async function fileShare(){
-const d=new Date(),p=n=>String(n).padStart(2,"0"),name="trening-log-"+ds(d)+"-"+p(d.getHours())+p(d.getMinutes())+".json",data=driveData();
+const d=new Date(),p=n=>String(n).padStart(2,"0"),name="trening-log-"+ds(d)+"-"+p(d.getHours())+p(d.getMinutes())+".txt",data=driveData();
 if(!navigator.share||!navigator.canShare){dmsg("Цей браузер не вміє ділитися файлами. Скористайтеся «Зберегти у файл».");return}
 let file=null;
-for(const type of ["application/json","text/plain"]){try{const f=new File([data],name,{type});if(navigator.canShare({files:[f]})){file=f;break}}catch(e){}}
+for(const type of ["text/plain"]){try{const f=new File([data],name,{type});if(navigator.canShare({files:[f]})){file=f;break}}catch(e){}}
 if(!file){dmsg("Телефон не дозволяє поділитися цим типом файлу. Скористайтеся «Зберегти у файл».");return}
-try{await navigator.share({files:[file],title:name});dmsg("Меню «Поділитися» відкривалось. Якщо ви обрали Drive, перевірте, що файл «"+name+"» з’явився в потрібній папці.")}
+try{await navigator.share({files:[file],title:name});dmsg("Меню «Поділитися» відкривалось. Файл «"+name+"» має розширення .txt (так вимагає Chrome), але це та сама копія. Якщо ви обрали Drive, перевірте, що він з’явився в потрібній папці.")}
 catch(e){dmsg(e&&e.name==="AbortError"?"Скасовано.":"Не вдалося поділитися: "+((e&&e.message)||e))}}
-function driveBox(){return `<div class="xp"><b>Копія журналу у файл</b><div class="bb2" style="margin-top:6px"><button id="fsv">Зберегти у файл</button><button id="fsh">Поділитися</button><label class="fl">Відкрити з файлу<input type="file" id="fin"></label></div><p class="dmx" id="dm"></p><details><summary>Відновити вставленим текстом</summary><p class="dmx">Відкрийте файл копії будь-яким переглядачем тексту, скопіюйте весь вміст і вставте сюди.</p><textarea id="fpt" rows="4" placeholder="Вставте вміст файлу"></textarea><div class="bb2" style="margin-top:6px"><button id="fpb">Відновити з тексту</button></div></details><p class="dmx">Версія застосунку: 5</p></div>`}
+function driveBox(){return `<div class="xp"><b>Копія журналу у файл</b><div class="bb2" style="margin-top:6px"><button id="fsv">Зберегти у файл</button><button id="fsh">Поділитися</button><label class="fl">Відкрити з файлу<input type="file" id="fin"></label></div><p class="dmx" id="dm"></p><details><summary>Відновити вставленим текстом</summary><p class="dmx">Відкрийте файл копії будь-яким переглядачем тексту, скопіюйте весь вміст і вставте сюди.</p><textarea id="fpt" rows="4" placeholder="Вставте вміст файлу"></textarea><div class="bb2" style="margin-top:6px"><button id="fpb">Відновити з тексту</button></div></details><p class="dmx">Версія застосунку: 6</p></div>`}
 function wireDrive(){
 $("fsv").onclick=fileSave;
 $("fsh").onclick=fileShare;
