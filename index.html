@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Журнал тренувань</title>
+<meta name="theme-color" content="#0e6b6b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f1f4f4;--card:#fff;--ink:#17262b;--mute:#5d6f75;--line:#d5dde0;--acc:#0e6b6b;--onacc:#fff;--done:#dff0ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11191b;--card:#1a2427;--ink:#e6eef0;--mute:#93a6ac;--line:#2d3b3f;--acc:#5cc4c0;--onacc:#0b1a1b;--done:#1d3534}}
+:root[data-theme="dark"]{--bg:#11191b;--card:#1a2427;--ink:#e6eef0;--mute:#93a6ac;--line:#2d3b3f;--acc:#5cc4c0;--onacc:#0b1a1b;--done:#1d3534}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 14px 90px}
+h1{font:700 30px/1.1 "Barlow Condensed",Impact,sans-serif;margin:4px 0 2px}
+.sub{color:var(--mute);margin:0 0 14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 15px Barlow,sans-serif}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.ex.ok{background:var(--done);border-color:var(--acc)}
+.ex h2{font:700 21px/1.15 "Barlow Condensed",Impact,sans-serif;margin:0}
+.tg{color:var(--acc);font-weight:600;font-size:15px;margin:2px 0 6px}
+.ds{color:var(--mute);font-size:14px;margin:0 0 8px}
+.vr{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.tb,.vb{height:36px;border-radius:8px;border:1px solid var(--acc);font:600 15px Barlow,sans-serif;display:inline-flex;align-items:center;justify-content:center}
+.tb{padding:0 14px;background:transparent;color:var(--acc)}
+.tb[aria-expanded=true]{background:var(--acc);color:var(--onacc)}
+.vb{width:40px;background:var(--acc);color:var(--onacc);text-decoration:none}
+.vb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tx{margin:0 0 10px}
+.tx summary{cursor:pointer;font-weight:600;color:var(--acc);padding:6px 0}
+.tx p{margin:6px 0;font-size:14px}
+.tx b{color:var(--ink)}
+.last{font-size:14px;margin:0 0 10px;color:var(--ink)}
+.sets{display:flex;gap:8px;flex-wrap:wrap}
+.st{display:flex;flex-direction:column;gap:4px;width:64px}
+.rr{height:34px;width:64px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px Barlow,sans-serif;padding:0 4px}
+.sets input{width:64px;height:48px;text-align:center;font:600 20px Barlow,sans-serif;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center}
+.row select,.row input{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Barlow,sans-serif;padding:0 8px}
+.row input{flex:1;min-width:0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.b1,.b2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.b2{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);flex-wrap:wrap}
+.tm{font:700 34px/1 "Barlow Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums}
+.tm.rt{font-size:26px;color:var(--mute)}.tm.rt.on{color:var(--acc);font-size:34px}
+.mt{color:var(--mute);font-size:13px;margin-top:2px}
+.bb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bar button{height:38px;min-width:48px;padding:0 12px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);border-radius:8px;font:600 15px Barlow,sans-serif}
+.bar button.g{background:transparent;color:var(--ink);border-color:var(--line)}
+.bar button.p{background:transparent;color:var(--acc)}
+.au{font-size:13px;color:var(--mute);flex-basis:100%;display:flex;gap:6px;align-items:center}
+.bar .b1 .bb button{padding:0 9px}
+.bar .b2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:6px;padding-top:6px}
+.bar .b2 .rt{grid-column:1;grid-row:1;font-size:18px}
+.bar .b2 .rt.on{font-size:26px}
+.bar .b2 .au{grid-column:2;grid-row:1;justify-content:flex-end;text-align:right;font-size:12px;line-height:1.2;gap:6px}
+.bar .b2 .bb{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.bar .b2 button{height:32px;min-width:0;padding:0 4px;font-size:14px}
+.bar .b2{gap:4px 10px}
+.bar .b2 .rt{grid-column:1/-1;grid-row:1}
+.bar .b2 .au{grid-column:1/-1;grid-row:2;justify-content:flex-start;text-align:left;white-space:nowrap;font-size:11px;line-height:1.2;gap:6px}
+.bar .b2 .au input{flex:none;width:15px;height:15px;margin:0}
+.bar .b2 .bb{grid-row:3}
+.go{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.go button,.big{display:block;width:100%;max-width:532px;margin:0 auto;height:50px;border:0;border-radius:10px;background:var(--acc);color:var(--onacc);font:700 18px Barlow,sans-serif}
+.h{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.h b{font:700 18px "Barlow Condensed",Impact,sans-serif}
+.h p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.empty{color:var(--mute);padding:24px 0}
+.dt{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;color:var(--mute);font-size:14px}
+.dt label{display:flex;flex-direction:column;gap:4px}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fm label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:14px}
+.fm input{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:16px Barlow,sans-serif;padding:0 10px}
+.h small{color:var(--mute)}
+.xp{margin-bottom:14px}
+.au2{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:4px 0}
+.dmx{font-size:13px;color:var(--mute);margin:4px 0 0}
+.bb2 button:disabled{opacity:.5}
+.bb2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.bb2 button{height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);font:600 15px Barlow,sans-serif}
+.bb2 .q{background:transparent;color:var(--acc)}
+.xp textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:12px/1.4 ui-monospace,Menlo,monospace;padding:8px}
+.dt input{height:42px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:16px Barlow,sans-serif;padding:0 10px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<p class="sub" id="sub"></p>
+<div class="bar" id="bar"></div>
+<div class="tabs" id="tabs"></div>
+<div class="dt" id="dt"></div>
+<div id="view"></div>
+</main>
+<div class="go" id="go"></div>
+<script>
+const PLAN_OLD={
+1:{n:"День 1 · Верх А",e:[
+{id:"d1a",v:["KyvLK70-U-0","6IWGetY9qLw","zIClTJHUuFI"],h:{s:"Кільця на висоті стегон, зіпріться на них прямими руками, кільця біля боків, великі пальці вперед або трохи назовні.",m:"Витискайте себе вгору, лопатки вниз, корпус напружений (ребра втягнуті, сідниці стиснуті). Утримуйте позицію без розгойдування кілець.",e:"Плечі піднято до вух, згинання ліктів, прогин у попереку, кільця розходяться.",l:"Часткова опора ногами на підлогу.",g:"Розвернути кільця назовні і утримувати до 30 с."},n:"Ring Support Hold (утримання упору на кільцях)",d:"Прямі руки, кільця біля стегон і трохи розвернуті назовні, лопатки вниз, корпус напружений.",t:"3 × 20–30 с",s:3,u:"с"},
+{id:"d1b",v:["f69g4QA0aUo","L2PJ8pT6qR0","SmduaQzt8Jk"],h:{s:"Хват трохи ширший за плечі, повний вис, лопатки активні (трохи «вниз»).",m:"Різко тягніть груди до перекладини, нагорі коротка пауза, опускання 2 с до повного вису.",e:"Розгойдування ногами, ривок попереком, неповна амплітуда внизу, голова висувається вперед.",l:"Підтягування з гумкою або з опорою ногою.",g:"Додати вагу або тягнути груди до перекладини."},n:"Explosive Pull-ups (вибухові підтягування на турніку)",d:"Тягніться різко вгору, опускайтесь за 2 с під контролем, без розгойдування.",t:"4 × 5–7, відпочинок 2 хв",s:4,u:"пвт"},
+{id:"d1c",v:["xASJNH4h4ew","4lICadm-9fU","cydG4okCjYU"],h:{s:"Руки на паралетсах на ширині плечей, планка: плечі над кистями, прес і сідниці напружені.",m:"Опускайтесь 2 с, поки груди не опиняться нижче рівня паралетсів, лікті під кутом ~45°. Виштовхуйтесь без прогину в попереку.",e:"Лікті на 90° в боки, таз провисає або піднято, шия висунута вперед.",l:"Віджимання з колін або на вищій опорі.",g:"Пауза 1 с внизу або негатив 4 с."},n:"Deep Push-ups (глибокі віджимання на паралетсах)",d:"Опускайтесь нижче рівня рук, лікті під кутом ~45° до корпусу, тіло як планка.",t:"4 × 8–12",s:4,u:"пвт"},
+{id:"d1d",v:["-4ewEbYEr4w","NL4zZ324YiM","B90sF7dbP04"],h:{s:"Кільця на рівні грудей-живота, тіло прямою лінією, п’яти на підлозі. Чим горизонтальніше тіло, тим важче.",m:"Спочатку зведіть лопатки, потім тягніть кільця до низу грудей, вгорі м’яка супінація. Опускайтесь 2 с.",e:"Провисання тазу, плечі до вух, рух лише руками без роботи лопаток.",l:"Згінути коліна або стати ближче до вертикалі.",g:"Ноги на опорі або пауза 2 с біля грудей."},n:"Ring Rows (низька тяга на кільцях)",d:"Корпус як планка, зводьте лопатки, тягніть кільця до низу грудей.",t:"3 × 10–12",s:3,u:"пвт"},
+{id:"d1e",v:["pHR5yG6xBps","3r3tvRF1tVA","lIZ_C4VJnmc"],h:{s:"Руки на паралетсах, таз високо, тіло літерою V, ноги потрібно майже прямі.",m:"Опускайте голову вперед і вниз між паралетсами, лікті під кутом ~45°, виштовхуйтесь по тій самій траєкторії.",e:"Таз опускається (виходить звичайне віджимання), лікті розходяться в боки.",l:"Стопи далі від рук (менше навантаження).",g:"Стопи на опору (ближче до віджимань у стійці)."},n:"Pike Push-ups (віджимання «гірка» на паралетсах)",d:"Таз угору, тіло літерою V, голову опускайте вертикально між паралетсами.",t:"3 × 8–10",s:3,u:"пвт"}]},
+2:{n:"День 2 · Низ А",e:[
+{id:"d2a",v:["-4LVK1crLSw","Z-SpFLXhf18"],h:{s:"Задня стопа на опорі (TRX або лава), передня нога на такій відстані, щоб коліно не виходило за носок. Корпус трохи вперед.",m:"Опускайтесь вертикально, коліно у лінії стопи, вага на всій стопі. Підіймайтесь, штовхаючи п’ятою і серединою стопи.",e:"Коліно завалюється досередини, вага на носку, надто близько до опори.",l:"Менша амплітуда або тримання за стійку для балансу.",g:"Пауза 2 с внизу або додаткова вага в руках."},n:"Bulgarian Split Squat (болгарські спліт-присідання)",d:"Задня нога на опорі, корпус трохи вперед, коліно передньої ноги над стопою.",t:"3 × 8–12 на ногу",s:3,u:"пвт"},
+{id:"d2b",v:["ieljA4WBwGk","yOOmNadc3I0","HqCHXb91yMQ"],h:{s:"Тримайтесь за TRX обома руками, стайте на одну ногу, вільна нога перед собою.",m:"Сідайте повільно 3 с, спина рівна, п’ята не відривається. Підіймайтесь з мінімальною допомогою рук.",e:"П’ята відривається, коліно завалюється, падіння вниз без контролю, підйом за рахунок рук.",l:"Сідати на лаву або більше допомагати руками.",g:"Менше допомоги рук, глибша амплітуда."},n:"Assisted Pistol Squat («пістолетик» із підтримкою)",d:"Тримайтесь за TRX, опускайтесь повільно 3 с, вільна нога попереду, п’ята не відривається.",t:"3 × 6–10 на ногу",s:3,u:"пвт"},
+{id:"d2c",v:["QZj4RDj119E","sHMKqvJ0I4U"],h:{s:"На одній нозі на краю сходинки, пальці на краю, рукою тримайтесь для балансу.",m:"Опустіть п’яту нижче рівня опори до розтягнення, підійміться на носок як можна вище, угорі пауза 1 с, опускання 2 с.",e:"Неповна амплітуда, розгойдування, відштовхування «пружиною» внизу.",l:"Підйоми на двох ногах.",g:"Негатив 4 с або додаткова вага."},n:"Single-Leg Calf Raise (підйоми на носок на одній нозі)",d:"Повна амплітуда: унизу розтягнення, угорі пауза 1 с.",t:"3 × 12–15 на ногу",s:3,u:"пвт"},
+{id:"d2d",v:["INzXCTsfhmA","SSObIetKzoE","49pZak4cQ_0"],h:{s:"Руки на паралетсах, прямі, плечі вниз і від вух, відривайтесь від підлоги.",m:"Tuck: коліна підтягнуті до грудей. L-sit: ноги прямі паралельно підлозі. Утримуйте, дихайте рівно.",e:"Плечі піднято, спина округлена, коліна згнуті в L-sit, затримка дихання.",l:"Утримання зі згнутими колінами або одна нога прямо.",g:"Повний L-sit на 30 с."},n:"L-sit / Tuck L-sit (утримання кутом на паралетсах)",d:"Руки прямі, плечі вниз від вух, ноги разом: прямі або підтягнуті до грудей.",t:"4 × 15–30 с",s:4,u:"с"}]},
+3:{n:"День 3 · Верх Б",e:[
+{id:"d3a",v:["v3r_gJMI-Z0","T2-SCJMdxqE"],h:{s:"Прийміть інвертоване положення на кільцях з повністю прямими руками.",m:"Тільки рухом лопаток піднімайте плечі до вух і повільно опускайте. Дихання рівне, без затримки.",e:"Згинання ліктів, ривки, затримка дихання.",l:"Менший кут інверсії або коротші підходи.",g:"Пауза 2 с у верхній точці.",c:"Якщо з’являється запаморочення, шум у вухах або сильний тиск у голові, одразу вийдіть з інверсії. Тривалість збільшуйте поступово."},n:"Inverted Scapular Shrugs (інвертовані шраги на кільцях)",d:"Руки прямі, піднімайте плечі до вух і опускайте, дихання рівне, без затримки.",t:"3 × 8–10",s:3,u:"пвт"},
+{id:"d3b",v:["ZwQRGVBHR8k","-jwfiozqddQ","Xz-6EI1abKo"],h:{s:"Ноги на підлозі для розвантаження. Зап’ястя зверху кільця: кільце лежить біля основи долоні, пальці накриті зверху.",m:"Повільно підтягуйте груди до кілець і переверніть зап’ястя над кільцями, рухаючись під контролем, ногами страхуючись.",e:"Кільця провалюються, зап’ястя не заходить на кільце, ривок замість контролю.",l:"Більше опори ногами.",g:"Менше опори ногами, повільніший перехід.",c:"Обсяг наращуйте поступово. Якщо з’являється біль у зап’ясті, зупиніться."},n:"False Grip Ring Transition Drill (перехід через false grip)",d:"Ноги на підлозі, зап’ястя зверху кільця, повільно підтягуйте груди до кілець.",t:"3 × 4–6, ноги на підлозі",s:3,u:"пвт"},
+{id:"d3c",v:["7FRwuB1_l7U","gjPDz7PsZ3k","V0K5SRAXwC0"],h:{s:"Кільця низько, упір лежачи, кільця біля грудей, тіло як планка.",m:"Опускайтесь 2 с, лікті під кутом ~45°, угорі злегка виштовхуйте кільця назовні.",e:"Кільця розходяться, таз провисає, плечі до вух.",l:"Упір колін або вищі кільця.",g:"Пауза внизу або кільця нижче."},n:"Ring Push-ups (віджимання на кільцях)",d:"Кільця біля грудей, тіло як планка, угорі злегка розводьте кільця назовні.",t:"3 × 10–12",s:3,u:"пвт"},
+{id:"d3d",v:["znRC93cGltY","KNE2P91UOWE","gJsjSSmqYxI"],h:{s:"Відхиліться назад на кільцях або TRX, руки прямі перед собою.",m:"Не згинаючи рук, розводьте їх літерою Y і підіймайте тіло, лопатки вниз і назад. Повільно повертайтесь.",e:"Згинання ліктів, прогин у попереку, підтягування плечима.",l:"Менше відхилення тіла назад.",g:"Більше відхилення тіла назад."},n:"Y-Raises (Y-підйоми в кільцях / TRX)",d:"Руки прямі, виводьте їх вперед і вгору літерою Y, лопатки вниз і назад.",t:"3 × 12–15",s:3,u:"пвт"},
+{id:"d3e",v:["HFNGyslj6ns","AoG6qdZnoTA","LIpvrHwGx9g"],h:{s:"Кільця на висоті грудей, упір під нахилом, руки прямі, корпус як планка.",m:"Згинайте лікті, опускаючи чоло до рівня кілець, потім розгинайте, не рухаючи плечима.",e:"Лікті розходяться, плечі рухаються вперед-назад, таз провисає.",l:"Вертикальніше положення тіла.",g:"Горизонтальніше тіло або ноги на опорі."},n:"Ring Tricep Extension (розгинання на трицепс на кільцях)",d:"Корпус під нахилом, згинайте й розгинайте лікті, плечі нерухомі.",t:"3 × 10–12",s:3,u:"пвт"}]},
+4:{n:"День 4 · Низ Б",e:[
+{id:"d4a",v:["gFHhsaNP-s4","qeKBGpiFXgQ","6rnZH4c7Q-8"],h:{s:"Тримайтесь за TRX, стійка на одній нозі, коліно опорної ноги трохи згнуте.",m:"Тягніть таз назад, корпус нахиляється вперед, вільна нога йде назад як противага, спина рівна. Повертайтесь, штовхаючи таз вперед.",e:"Округлення спини, розвертання тазу, надмірне згинання коліна.",l:"Більше допомоги руками, менша амплітуда.",g:"Менше допомоги, пауза внизу."},n:"Single-Leg RDL (румунська тяга на одній нозі, TRX)",d:"Спина рівна, таз назад, вільна нога тягнеться за корпусом, опорне коліно м’яке.",t:"3 × 10–12 на ногу",s:3,u:"пвт"},
+{id:"d4b",v:["RkEHyudfkyM","KbdehYrIqgY","ev_lZrKc-KM"],h:{s:"Лежіть на спині, п’яти в петлях TRX, таз піднято (міст), руки на підлозі.",m:"Тримаючи таз вгорі, розігніть ноги, потім підтягніть п’яти до сідниць.",e:"Таз опускається, прогин у попереку, рух ривками.",l:"Менша амплітуда або більше допомоги рук.",g:"Одна нога."},n:"TRX Hamstring Curl (згинання ніг на TRX)",d:"Лежачи, п’яти в петлях, таз піднятий, підтягуйте п’яти до сідниць.",t:"3 × 10–14",s:3,u:"пвт"},
+{id:"d4c",v:["qwilebp_3BY","9MmRVRSevzc","Zb3ILLdI6fk"],h:{s:"Лежіть на спині, одна стопа на підлозі близько до таза, друга нога піднята прямою.",m:"Штовхайтесь п’ятою, піднімайте таз до прямої лінії плече-коліно, угорі стисніть сідницю 1 с, повільно опустіть.",e:"Прогин у попереку, перекіс таза, відштовхування носком.",l:"Двоногий міст.",g:"Стопа на підвищенні або пауза 3 с угорі."},n:"Single-Leg Glute Bridge (сідничний міст на одній нозі)",d:"Штовхайтесь п’ятою, угорі стисніть сідницю, поперек не прогинайте.",t:"3 × 12–15 на ногу",s:3,u:"пвт"},
+{id:"d4d",v:["YkIxEenBHkg","bKiUpd8AhoI","097UhDFyKcA"],h:{s:"Кільця або TRX на рівні стегон, стійка на колінах або на ногах, руки перед корпусом, корпус як планка.",m:"Прямі руки виносьте вперед і вгору, нахиляючи тіло, доки прес не почне сильно працювати, потім поверніться.",e:"Прогин у попереку, провисання тазу, згинання ліктів.",l:"Менша амплітуда або на колінах.",g:"Ноги далі від точки кріплення, повільніше."},n:"Ring / TRX Fallout (виніс рук уперед на кільцях / TRX)",d:"Тіло як планка, руки прямі виносьте вперед, поперек не прогинайте.",t:"3 × 10–12",s:3,u:"пвт"}]}};
+const HB={id:"d1h",n:"Hollow Body Hold (утримання «човник»)",t:"3 × 20–30 с",s:3,u:"с",d:"Поперек притиснутий до підлоги, ребра вниз, ноги й плечі трохи над підлогою.",h:{s:"Лежіть на спині, руки за головою або вдовж тіла, поперек притиснутий до підлоги.",m:"Підніміть плечі й ноги на кілька сантиметрів над підлогою, зберігаючи форму «човника». Тримайте, дихайте рівно.",e:"Поперек відривається від підлоги, ребра піднімаються вгору, голова висувається вперед, затримка дихання.",l:"Згінуті коліна (tuck) або руки вдовж тіла.",g:"Руки за голову і прямі ноги нижче до підлоги."}};
+const CP={id:"d3p",n:"Controlled Pull-ups (контрольовані підтягування)",t:"4 × 6–8",s:4,u:"пвт",d:"Без ривків: підйом 1–2 с, опускання 2–3 с, у запасі 1–2 повтори.",h:{s:"Хват трохи ширший за плечі, повний вис, лопатки трохи вниз, корпус напружений.",m:"Тягніться до підбороддя над перекладиною за 1–2 с, коротка пауза, опускайтесь 2–3 с до повного вису. Залишайте 1–2 повтори в запасі.",e:"Ривок ногами й тазом, неповна амплітуда внизу, швидке падіння, підбороддя висувається вперед.",l:"Підтягування з гумкою або з опорою ногою.",g:"Пауза 1–2 с угорі або опускання 4 с."}};
+const BS={id:"d3s",n:"Ring Body Saw / Plank (пила на кільцях / планка)",t:"3 × 10–12",s:3,u:"пвт",d:"Планка на передпліччях, стопи в петлях: корпус рухається вперед-назад, таз під контролем.",h:{s:"Відповідно до налаштування: передпліччя на підлозі, лікті під плечима, стопи в петлях TRX або кілець, тіло прямою лінією.",m:"Зсувайте корпус назад і вперед на кілька сантиметрів за рахунок плечей, тримаючи прес і сідниці напруженими. Рух повільний.",e:"Прогин у попереку, таз опускається або підіймається, занадто велика амплітуда, пришвидшення.",l:"Класична планка на передпліччях або менша амплітуда.",g:"Більша амплітуда й пауза 1 с у крайніх точках."}};
+const PLAN_NEW={
+1:{n:PLAN_OLD[1].n,e:[...PLAN_OLD[1].e,HB]},
+2:PLAN_OLD[2],
+3:{n:PLAN_OLD[3].n,e:[
+{...PLAN_OLD[3].e[0],t:"3 × 10–12",d:"Руки прямі, піднімайте плечі до вух, пауза 1–2 с нагорі, дихання рівне без затримки."},
+PLAN_OLD[3].e[1],CP,
+{...PLAN_OLD[3].e[2],t:"4 × 8–10",s:4,d:"Кільця біля грудей, тіло як планка, пауза 1 с у нижній точці."},
+PLAN_OLD[3].e[3],PLAN_OLD[3].e[4],BS]},
+4:PLAN_OLD[4]};
+function planFor(d){return d>="2026-12-27"?PLAN_NEW:PLAN_OLD}
+const KEY="trainlog:v1";
+let S={sessions:[],draft:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const wd={0:1,1:2,3:3,5:4};
+const now=new Date();
+const today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+let day=wd[now.getDay()]||0, tab=day||1, hist=false, cur=today, body=false;
+const $=id=>document.getElementById(id);
+const dk=()=>cur+"|"+tab;
+const dr=()=>S.draft[dk()]||(S.draft[dk()]={});
+function last(id){for(let i=S.sessions.length-1;i>=0;i--){const s=S.sessions[i];if(s.date>=cur)continue;const x=s.ex[id];if(x)return x}return null}
+function done(e){const d=dr()[e.id];return d&&d.s&&d.s.filter(v=>v!==""&&v!=null).length>=e.s}
+function render(){
+const names=["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
+$("title").textContent=hist?"Історія":planFor(cur)[tab].n;
+$("sub").textContent=hist?S.sessions.length+" тренувань записано":(day===tab?"Сьогодні за планом":"Не сьогодні: "+(day?"сьогодні "+planFor(today)[day].n:"сьогодні відпочинок"))+" · RIR 1–2, без відмови";
+$("tabs").innerHTML=[1,2,3,4].map(i=>`<button aria-pressed="${!hist&&!body&&tab===i}" data-t="${i}">Д${i}</button>`).join("")+`<button aria-pressed="${body}" data-t="b">Тіло</button><button aria-pressed="${hist}" data-t="h">Історія</button>`;
+$("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.t==="h"){hist=true;body=false}else if(b.dataset.t==="b"){body=true;hist=false}else{hist=false;body=false;tab=+b.dataset.t}render()});
+if(body){renderBody();return}
+if(hist){
+$("go").style.display="none";$("dt").innerHTML=`<label>Від<input type="date" id="xf" value="${xf}" max="${today}"></label><label>До<input type="date" id="xt" value="${xt}" max="${today}"></label>`;
+$("view").innerHTML=exportBox()+(S.sessions.length?S.sessions.slice().reverse().map(s=>{const p=planFor(s.date)[s.day];return `<div class="h"><b>${s.date} · ${p.n}</b>${s.dur?`<p>${Math.round(s.dur/60)} хв · ${s.sets} підходів · ${(s.sets/(s.dur/60)).toFixed(2)} підх./хв</p>`:""}`+p.e.filter(e=>s.ex[e.id]).map(e=>{const x=s.ex[e.id];return `<p>${e.n}: ${x.s.filter(v=>v!=="").join(" · ")} ${e.u}${rirTxt(x)}${x.note?" — "+x.note:""}</p>`}).join("")+`</div>`}).join(""):`<p class="empty">Поки порожньо. Збережіть перше тренування, і воно з’явиться тут.</p>`);wireExport();
+return}
+$("go").style.display="";
+$("dt").innerHTML=`<label>Дата тренування<input type="date" id="dd" value="${cur}"></label>${cur!==today?`<label>Тривалість, хв<input type="number" id="md" min="0" inputmode="numeric" placeholder="необов’язково"></label>`:""}`;
+$("dd").onchange=ev=>{if(ev.target.value){cur=ev.target.value;const w=wd[new Date(cur+"T00:00:00").getDay()];if(w)tab=w;render();tick()}};
+if(cur!==today)$("sub").textContent="Запис за "+cur+" · RIR 1–2, без відмови";
+$("view").innerHTML=planFor(cur)[tab].e.map(e=>{
+const d=dr()[e.id]||{s:[],rir:"",note:""},l=last(e.id);
+const lt=l?`Минулого разу: ${l.s.filter(v=>v!=="").join(" · ")} ${e.u}${rirTxt(l)}`:"Минулого разу: ще немає запису";
+return `<section class="ex ${done(e)?"ok":""}" data-id="${e.id}"><h2>${e.n}</h2><p class="tg">${e.t}</p><p class="ds">${e.d||""}</p>${e.h?`<div class="vr"><button class="tb" type="button" aria-expanded="false">Техніка</button>${(e.v||[]).map((v,i)=>`<a class="vb" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener noreferrer" aria-label="Відео ${i+1}">${i+1}</a>`).join("")}</div><div class="tx" hidden>${[["Старт",e.h.s],["Рух",e.h.m],["Помилки",e.h.e],["Легше",e.h.l],["Складніше",e.h.g],["Обережно",e.h.c]].filter(x=>x[1]).map(x=>`<p><b>${x[0]}:</b> ${x[1]}</p>`).join("")}</div>`:""}<p class="last">${lt}</p>
+<div class="sets">${Array.from({length:e.s},(_,i)=>`<div class="st"><input inputmode="numeric" type="number" min="0" data-i="${i}" aria-label="Підхід ${i+1}, ${e.u}" placeholder="${l&&l.s[i]!==undefined&&l.s[i]!==""?l.s[i]:e.u}" value="${d.s[i]??""}"><select class="rr" data-i="${i}" aria-label="RIR, підхід ${i+1}"><option value="">RIR</option>${[0,1,2,3].map(r=>`<option ${String((d.r||[])[i])===String(r)?"selected":""}>${r}</option>`).join("")}</select></div>`).join("")}</div>
+<div class="row"><input class="note" type="text" placeholder="Нотатка" value="${(d.note||"").replace(/"/g,"&quot;")}"></div></section>`}).join("");
+$("go").innerHTML=`<button id="sv">Зберегти тренування</button>`;
+$("sv").onclick=finish;
+$("view").querySelectorAll(".ex").forEach(sec=>{
+const e=planFor(cur)[tab].e.find(x=>x.id===sec.dataset.id);
+const get=()=>{const d=dr();return d[e.id]||(d[e.id]={s:[],rir:"",note:""})};
+sec.querySelectorAll(".sets input").forEach(inp=>inp.oninput=()=>{const d=get(),i=+inp.dataset.i,was=d.s[i];d.s[i]=inp.value;save();sec.classList.toggle("ok",!!done(e));if(!was&&inp.value&&cur===today&&!S.wk.stopped){autoStart();if(S.cfg.auto)startRest(S.cfg.len)}tick()});
+const tb=sec.querySelector(".tb");if(tb)tb.onclick=()=>{const t=sec.querySelector(".tx");t.hidden=!t.hidden;tb.setAttribute("aria-expanded",String(!t.hidden))};
+sec.querySelectorAll(".rr").forEach(sl=>sl.onchange=()=>{const d=get();d.r=d.r||[];d.r[+sl.dataset.i]=sl.value;save()});
+sec.querySelector(".note").oninput=ev=>{get().note=ev.target.value;save()};
+})}
+function finish(){
+const d=dr(),ex={};
+planFor(cur)[tab].e.forEach(e=>{const x=d[e.id];if(x&&x.s&&x.s.some(v=>v!==""&&v!=null)){ex[e.id]={s:Array.from({length:e.s},(_,i)=>x.s[i]??""),r:Array.from({length:e.s},(_,i)=>(x.r||[])[i]??""),note:x.note||""}}});
+if(!Object.keys(ex).length){$("sv").textContent="Спочатку впишіть хоча б один підхід";setTimeout(()=>$("sv").textContent="Зберегти тренування",1800);return}
+S.sessions=S.sessions.filter(s=>!(s.date===cur&&s.day===tab));
+const man=cur!==today?Math.round((+($("md")||{}).value||0)*60):0,dur=man||(cur===today?Math.round(elapsed()/1000):0),sets=Object.values(ex).reduce((a,x)=>a+x.s.filter(v=>v!=="").length,0);S.sessions.push({date:cur,day:tab,ex,dur,sets});delete S.draft[dk()];if(cur===today){S.wk={acc:0,start:null};rest.end=0}S.sessions.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);save();
+$("sv").textContent="Збережено";setTimeout(()=>{hist=true;render()},700)}
+function rirTxt(x){const r=x.r?x.r.map(v=>v===""||v==null?"–":v).join("/"):(x.rir!==undefined&&x.rir!==""?x.rir:"");return r&&r.replace(/[–\/]/g,"")?", RIR "+r:""}
+const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const mon0=new Date(now);mon0.setDate(mon0.getDate()-(now.getDay()+6)%7);
+let xf=ds(mon0),xt=today;
+function exportBox(){return driveBox()+`<div class="xp"><div class="bb2"><button class="q" data-r="w0">Цей тиждень</button><button class="q" data-r="w1">Минулий</button><button class="q" data-r="all">Усе</button><button id="xc">Копіювати</button></div><textarea id="xo" readonly rows="9" aria-label="Експорт тренувань"></textarea></div>`}
+function genText(){
+const a=S.sessions.filter(s=>s.date>=xf&&s.date<=xt);
+if(!a.length)return "За період "+xf+" — "+xt+" тренувань немає.";
+const tm=a.reduce((n,s)=>n+(s.dur||0),0),st=a.reduce((n,s)=>n+(s.sets||0),0);
+let o="ЖУРНАЛ ТРЕНУВАНЬ · "+xf+" — "+xt+"\nТренувань: "+a.length+" · підходів: "+st+(tm?" · час: "+Math.round(tm/60)+" хв":"")+"\n\n";
+let c="date,day,exercise_id,exercise,set,value,unit,rir,session_min,note\n";
+const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+a.forEach(s=>{const p=planFor(s.date)[s.day],mn=s.dur?Math.round(s.dur/60):"";
+o+="== "+s.date+" · "+p.n+(s.dur?" · "+mn+" хв · "+s.sets+" підх. · "+(s.sets/(s.dur/60)).toFixed(2)+" підх./хв":"")+"\n";
+p.e.filter(e=>s.ex[e.id]).forEach(e=>{const x=s.ex[e.id],nm=e.n.split(" (")[0];
+o+="- "+nm+": "+x.s.map((v,i)=>{const r=x.r?x.r[i]:"";return (v===""?"–":v)+(r!==""&&r!=null?" (RIR "+r+")":"")}).join(" · ")+" "+e.u+(x.note?" — "+x.note:"")+"\n";
+x.s.forEach((v,i)=>{if(v==="")return;const r=x.r?x.r[i]:(x.rir!=null?x.rir:"");c+=[s.date,s.day,e.id,q(nm),i+1,v,e.u==="с"?"sec":"reps",r==null?"":r,mn,i===0?q(x.note||""):'""'].join(",")+"\n"})});
+o+="\n"});
+const bb=S.body.filter(x=>x.date>=xf&&x.date<=xt);let bt="";
+if(bb.length){o+="ЗАМІРИ ТІЛА\n"+bb.map(x=>x.date+": вага "+fx(x.w)+" кг · талія "+fx(x.wa)+" см · шия "+fx(x.ne)+" см").join("\n")+"\n\n";
+bt="\nbody_date,weight_kg,waist_cm,neck_cm,bodyfat_pct\n"+bb.map(x=>{const b=x.wa&&x.ne?bf(x):null;return [x.date,x.w??"",x.wa??"",x.ne??"",b==null?"":b.toFixed(1)].join(",")}).join("\n")+"\n"}
+return o+"CSV (для аналізу й графіків)\n"+c+bt}
+function wireExport(){wireDrive();const o=$("xo"),upd=()=>{o.value=genText()};
+const set=(a,b)=>{xf=a;xt=b;$("xf").value=a;$("xt").value=b;upd()};
+upd();
+$("xf").onchange=ev=>{if(ev.target.value){xf=ev.target.value;upd()}};
+$("xt").onchange=ev=>{if(ev.target.value){xt=ev.target.value;upd()}};
+document.querySelectorAll(".q").forEach(b=>b.onclick=()=>{const r=b.dataset.r;
+if(r==="w0")set(ds(mon0),today);
+else if(r==="w1"){const a=new Date(mon0),z=new Date(mon0);a.setDate(a.getDate()-7);z.setDate(z.getDate()-1);set(ds(a),ds(z))}
+else set(S.sessions.length?S.sessions[0].date:today,today)});
+$("xc").onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(o.value);ok=true}catch(e){o.focus();o.select();try{ok=document.execCommand("copy")}catch(_){}}
+$("xc").textContent=ok?"Скопійовано":"Виділено, скопіюйте вручну";setTimeout(()=>$("xc").textContent="Копіювати",2000)}}
+S.body=S.body||[];
+let dmText="";
+function dmsg(t){dmText=t;const e=$("dm");if(e)e.textContent=t}
+function driveReport(){return S.sessions.map(s=>{const p=planFor(s.date)[s.day],cnt=Object.values(s.ex).reduce((a,x)=>a+x.s.filter(v=>v!=="").length,0),r1=v=>Math.round(v*100)/100;
+return {date:s.date,day:s.day,program:p.n,duration_min:s.dur?Math.round(s.dur/6)/10:null,sets_total:cnt,sets_per_min:s.dur&&cnt?r1(cnt/(s.dur/60)):null,
+exercises:p.e.filter(e=>s.ex[e.id]).map(e=>{const x=s.ex[e.id];return {id:e.id,name:e.n,unit:e.u==="с"?"sec":"reps",sets:x.s.map((v,i)=>{const r=x.r?x.r[i]:x.rir;return {n:i+1,value:v===""?null:+v,rir:(r===""||r==null)?null:+r}}),note:x.note||""}})}})}
+function driveData(){return JSON.stringify({v:2,app:"trening-log",saved:new Date().toISOString(),sessions:S.sessions,body:S.body,cfg:{len:S.cfg.len,auto:S.cfg.auto},report:driveReport()})}
+function parseBackup(c){const tries=[()=>c,()=>{const b=atob(c.replace(/\s/g,""));return new TextDecoder().decode(Uint8Array.from(b,ch=>ch.charCodeAt(0)))},()=>{const i=c.indexOf("{"),j=c.lastIndexOf("}");return c.slice(i,j+1)}];for(const t of tries){try{const o=JSON.parse(t());if(o&&o.app==="trening-log"&&Array.isArray(o.sessions))return o}catch(e){}}return null}
+function fileSave(){
+const d=new Date(),p=n=>String(n).padStart(2,"0"),name="trening-log-"+ds(d)+"-"+p(d.getHours())+p(d.getMinutes())+".json";
+const blob=new Blob([driveData()],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+S.cfg.lastFile=Date.now();save();dmsg("Файл збережено: "+name+". Шукайте його в папці «Завантаження».")}
+function mergeBackup(o){
+const k=s=>s.date+"|"+s.day,have=new Set(S.sessions.map(k));let add=0;
+for(const s of o.sessions){if(s&&s.date&&s.ex&&!have.has(k(s))){S.sessions.push(s);have.add(k(s));add++}}
+S.sessions.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+const hb=new Set(S.body.map(x=>x.date));let ab=0;
+for(const x of (o.body||[])){if(x&&x.date&&!hb.has(x.date)){S.body.push(x);hb.add(x.date);ab++}}
+S.body.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+save();return {add,ab}}
+function fileOpen(file){
+const r=new FileReader();
+r.onload=()=>{const o=parseBackup(String(r.result));if(!o){dmsg("Це не файл копії журналу.");return}
+const m=mergeBackup(o);dmsg("Відновлено: тренувань +"+m.add+", замірів +"+m.ab+". Існуючі записи не змінювались.");render()};
+r.onerror=()=>dmsg("Не вдалося прочитати файл.");
+r.readAsText(file)}
+function driveBox(){return `<div class="xp"><b>Копія журналу у файл</b><div class="bb2" style="margin-top:6px"><button id="fsv">Зберегти у файл</button><button class="q" id="fop">Відкрити з файлу</button></div><input type="file" id="fin" accept=".json,application/json" hidden><p class="dmx" id="dm"></p></div>`}
+function wireDrive(){
+$("fsv").onclick=fileSave;
+$("fop").onclick=()=>$("fin").click();
+$("fin").onchange=ev=>{const f=ev.target.files[0];if(f)fileOpen(f);ev.target.value=""};
+dmsg(dmText||(S.cfg.lastFile?"Остання копія: "+new Date(S.cfg.lastFile).toLocaleString("uk-UA"):"Файл копії ще не створювався."))}
+const fx=v=>v==null||v===""?"–":(+v).toFixed(1);
+function bf(e){const h=(S.cfg&&S.cfg.h)||170;if(!e.wa||!e.ne||e.wa<=e.ne)return null;return 495/(1.0324-0.19077*Math.log10(e.wa-e.ne)+0.15456*Math.log10(h))-450}
+function spark(v,u){if(v.length<2)return `<p class="empty" style="padding:8px 0">Потрібно хоча б два заміри для графіка.</p>`;const mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1,X=i=>10+i*(280/(v.length-1)),Y=x=>70-(x-mn)/r*60;return `<svg viewBox="0 0 300 80" width="100%" role="img"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${v.map((x,i)=>X(i)+","+Y(x)).join(" ")}"/>${v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="3" fill="var(--acc)"/>`).join("")}<text x="10" y="78" font-size="10" fill="var(--mute)">${mn.toFixed(1)}</text><text x="290" y="9" font-size="10" text-anchor="end" fill="var(--mute)">${mx.toFixed(1)} ${u}</text></svg>`}
+function renderBody(){
+$("title").textContent="Тіло";$("sub").textContent="Заміри раз на тиждень: вага, талія, шия";
+$("go").style.display="none";$("dt").innerHTML="";
+const B=S.body,l=B[B.length-1]||{},p=B[B.length-2];
+const lv=k=>{for(let i=B.length-1;i>=0;i--)if(B[i][k]!=null)return B[i][k]};
+const dl=k=>p&&l[k]!=null&&p[k]!=null?` <small>${(l[k]-p[k]>0?"+":"")+(l[k]-p[k]).toFixed(1)}</small>`:"";
+const b=B.length?bf({wa:lv("wa"),ne:lv("ne")}):null;
+$("view").innerHTML=`<div class="h"><div class="fm"><label>Дата<input type="date" id="bd" max="${today}" value="${today}"></label><label>Вага, кг<input type="number" step="0.1" inputmode="decimal" id="bw" placeholder="${l.w??""}"></label><label>Талія, см<input type="number" step="0.5" inputmode="decimal" id="bt" placeholder="${l.wa??""}"></label><label>Шия, см<input type="number" step="0.5" inputmode="decimal" id="bn" placeholder="${l.ne??""}"></label></div><button class="big" id="bs" style="margin-top:10px">Зберегти замір</button></div>`+(B.length?`<div class="h"><b>Останній замір · ${l.date}</b><p>Вага ${fx(l.w)} кг${dl("w")} · талія ${fx(l.wa)} см${dl("wa")} · шия ${fx(l.ne)} см${dl("ne")}</p>${b!=null&&lv("w")?`<p>Жир ≈ ${b.toFixed(1)} % · суха маса ≈ ${(lv("w")*(1-b/100)).toFixed(1)} кг (US Navy, зріст ${(S.cfg&&S.cfg.h)||170} см, орієнтовна оцінка)</p>`:""}</div><div class="h"><b>Вага</b>${spark(B.filter(x=>x.w!=null).map(x=>x.w),"кг")}</div><div class="h"><b>Талія</b>${spark(B.filter(x=>x.wa!=null).map(x=>x.wa),"см")}</div>`:`<p class="empty">Замірів ще немає.</p>`);
+$("bs").onclick=()=>{const n=id=>{const v=parseFloat($(id).value.replace(",","."));return isNaN(v)?null:v};
+const e={date:$("bd").value||today,w:n("bw"),wa:n("bt"),ne:n("bn")};
+if(e.w==null&&e.wa==null&&e.ne==null){$("bs").textContent="Впишіть хоча б одне значення";setTimeout(()=>$("bs").textContent="Зберегти замір",1800);return}
+const old=S.body.find(x=>x.date===e.date);if(old){["w","wa","ne"].forEach(k=>{if(e[k]==null)e[k]=old[k]})}
+S.body=S.body.filter(x=>x.date!==e.date);S.body.push(e);S.body.sort((a,c)=>a.date<c.date?-1:a.date>c.date?1:0);save();renderBody()}}
+S.wk=S.wk||{acc:0,start:null};S.cfg=S.cfg||{len:90,auto:true};
+let rest={end:0,len:0},actx=null;
+function elapsed(){return S.wk.acc+(S.wk.start?Date.now()-S.wk.start:0)}
+function fmt(ms,c){const t=Math.max(0,c?Math.ceil(ms/1000):Math.floor(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function wake(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}}
+function autoStart(){if(!S.wk.start&&!S.wk.acc){S.wk.start=Date.now();save();wake()}}
+function ctx(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
+function beep(){ctx();try{[0,.35,.7].forEach((t,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i===2?1100:880;g.gain.value=.3;o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.22)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([250,100,250,100,400])}catch(e){}}
+function beepWarn(){ctx();try{const o=actx.createOscillator(),g=actx.createGain();const t=actx.currentTime+.03;o.type="sine";o.frequency.value=1800;g.gain.setValueAtTime(.7,t);g.gain.setValueAtTime(.7,t+.4);g.gain.linearRampToValueAtTime(0,t+.45);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.46)}catch(e){}try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+function startRest(s){ctx();wake();rest={end:Date.now()+s*1000,len:s};S.cfg.len=s;save();tick()}
+function tick(){
+const e=elapsed();$("wt").textContent=fmt(e);$("ws").textContent=S.wk.start?"Пауза":(S.wk.acc?"Далі":"Старт");
+const n=Object.values(dr()).reduce((a,x)=>a+(x&&x.s?x.s.filter(v=>v!==""&&v!=null).length:0),0),m=e/60000;
+$("wi").textContent=(S.wk.stopped?"зупинено · ":"")+n+" підх."+(m>.5&&n?" · "+(n/m).toFixed(2)+" підх./хв":"");
+const left=rest.end-Date.now(),rt=$("rt");
+if(rest.end&&!rest.warned&&left>0&&left<=10000&&rest.len>10){rest.warned=true;beepWarn()}
+if(rest.end&&left<=0){rest.end=0;beep()}
+rt.textContent=rest.end?fmt(left,1):"Відпочинок";rt.classList.toggle("on",!!rest.end)}
+$("bar").innerHTML=`<div class="b1"><div><div class="tm" id="wt">0:00</div><div class="mt" id="wi"></div></div><div class="bb"><button id="ws">Старт</button><button id="wp" class="g">Стоп</button><button id="wr" class="g">Скинути</button></div></div><div class="b2"><div class="tm rt" id="rt">Відпочинок</div><div class="bb">${[[60,"60 с"],[90,"90 с"],[120,"2 хв"],[180,"3 хв"]].map(p=>`<button class="p" data-s="${p[0]}">${p[1]}</button>`).join("")}<button id="rs" class="g">Стоп</button></div><label class="au"><input type="checkbox" id="au"> Запускати відпочинок після кожного підходу</label></div>`;
+$("au").checked=!!S.cfg.auto;$("au").onchange=ev=>{S.cfg.auto=ev.target.checked;save()};
+$("ws").onclick=()=>{if(S.wk.start){S.wk.acc+=Date.now()-S.wk.start;S.wk.start=null}else{S.wk.start=Date.now();S.wk.stopped=false;wake()}save();tick()};
+$("wp").onclick=()=>{if(S.wk.start){S.wk.acc+=Date.now()-S.wk.start;S.wk.start=null}if(S.wk.acc)S.wk.stopped=true;rest.end=0;save();tick()};
+let armed=0;$("wr").onclick=()=>{if(!armed){armed=1;$("wr").textContent="Точно?";setTimeout(()=>{armed=0;$("wr").textContent="Скинути"},2500);return}armed=0;$("wr").textContent="Скинути";S.wk={acc:0,start:null};save();tick()};
+$("bar").querySelectorAll(".p").forEach(b=>b.onclick=()=>{S.cfg.len=+b.dataset.s;startRest(+b.dataset.s)});
+$("rs").onclick=()=>{rest.end=0;tick()};
+setInterval(tick,250);
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+render();tick();
+</script>
+</body>
+</html>
