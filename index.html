@@ -61,6 +61,8 @@ h1{font:700 30px/1.1 "Barlow Condensed",Impact,sans-serif;margin:4px 0 2px}
 .bar .b2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:6px;padding-top:6px}
 .bar .b2 .rt{grid-column:1;grid-row:1;font-size:18px}
 .bar .b2 .rt.on{font-size:26px}
+.bar .tm.rt,.bar .tm.rt.on{color:#a67c00}
+@media (prefers-color-scheme:dark){.bar .tm.rt,.bar .tm.rt.on{color:#ffe600}}
 .bar .b2 .au{grid-column:2;grid-row:1;justify-content:flex-end;text-align:right;font-size:12px;line-height:1.2;gap:6px}
 .bar .b2 .bb{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .bar .b2 button{height:32px;min-width:0;padding:0 4px;font-size:14px}
@@ -263,7 +265,7 @@ for(const type of ["text/plain"]){try{const f=new File([data],name,{type});if(na
 if(!file){dmsg("Телефон не дозволяє поділитися цим типом файлу. Скористайтеся «Зберегти у файл».");return}
 try{await navigator.share({files:[file],title:name});dmsg("Меню «Поділитися» відкривалось. Файл «"+name+"» має розширення .txt (так вимагає Chrome), але це та сама копія. Якщо ви обрали Drive, перевірте, що він з’явився в потрібній папці.")}
 catch(e){dmsg(e&&e.name==="AbortError"?"Скасовано.":"Не вдалося поділитися: "+((e&&e.message)||e))}}
-function driveBox(){return `<div class="xp"><b>Копія журналу у файл</b><div class="bb2" style="margin-top:6px"><button id="fsv">Зберегти у файл</button><button id="fsh">Поділитися</button><label class="fl">Відкрити з файлу<input type="file" id="fin"></label></div><p class="dmx" id="dm"></p><details><summary>Відновити вставленим текстом</summary><p class="dmx">Відкрийте файл копії будь-яким переглядачем тексту, скопіюйте весь вміст і вставте сюди.</p><textarea id="fpt" rows="4" placeholder="Вставте вміст файлу"></textarea><div class="bb2" style="margin-top:6px"><button id="fpb">Відновити з тексту</button></div></details><p class="dmx">Версія застосунку: 6</p></div>`}
+function driveBox(){return `<div class="xp"><b>Копія журналу у файл</b><div class="bb2" style="margin-top:6px"><button id="fsv">Зберегти у файл</button><button id="fsh">Поділитися</button><label class="fl">Відкрити з файлу<input type="file" id="fin"></label></div><p class="dmx" id="dm"></p><details><summary>Відновити вставленим текстом</summary><p class="dmx">Відкрийте файл копії будь-яким переглядачем тексту, скопіюйте весь вміст і вставте сюди.</p><textarea id="fpt" rows="4" placeholder="Вставте вміст файлу"></textarea><div class="bb2" style="margin-top:6px"><button id="fpb">Відновити з тексту</button></div></details><p class="dmx">Версія застосунку: 7</p></div>`}
 function wireDrive(){
 $("fsv").onclick=fileSave;
 $("fsh").onclick=fileShare;
