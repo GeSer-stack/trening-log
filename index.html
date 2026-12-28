@@ -44,6 +44,7 @@ details summary{color:var(--acc);font-weight:600;padding:10px 0}small{color:var(
 #rt{display:flex;align-items:center;justify-content:center;margin:0;font:700 56px/1 "Barlow Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums;color:var(--yl);text-align:center;border-left:1px solid #26363a}#rt.on{font-size:56px}
 .r2{margin-top:8px}.r2 button{font-size:15px;min-height:44px}#au{font-size:13px}body.run #nav,body.run .dt{display:none}
 .fm,.dt2{grid-template-columns:repeat(2,minmax(0,1fr))}.fm input,.dt2 input{width:100%;min-width:0}
+.sw{margin-left:auto;display:flex;align-items:center;gap:10px}#swt{font:700 44px/1 "Barlow Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums;color:#fff}#swt::after{content:" с";font-size:20px;color:var(--mut)}#swb{width:56px;min-height:52px;padding:0;font-size:22px}
 </style></head><body>
 <header id="bar"><div class="r1"><div class="lc"><div id="wt">0:00</div><div class="row"><button id="ws" class="pri">▶ Старт</button><button id="wr" aria-label="Скинути">↺</button></div></div><div id="rt">REST</div></div>
 <div class="r2"><button data-s="60">60 с</button><button data-s="90">90 с</button><button data-s="120">2 хв</button><button data-s="180">3 хв</button><button id="rs">Стоп</button><button id="au">Авто</button></div></header>
@@ -108,13 +109,13 @@ function last(id){for(let i=S.sessions.length-1;i>=0;i--){const s=S.sessions[i];
 const sname=n=>n.split(" (")[0];
 function lastLine(x,e){const r=x.r||[],t=r.some(v=>v!==""&&v!=null)?", RIR "+r.map(v=>v===""||v==null?"–":v).join("/"):"";return x.s.map(v=>v===""?"–":v).join(" · ")+(e.u==="с"?" с":" пвт")+t}
 /* sound, vibration, timers */
-let actx=null,rest={end:0,len:0,warned:false};
+let hold=0,actx=null,rest={end:0,len:0,warned:false};
 const ctx=()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}},buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}},wake=()=>{try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}};
 function tone(f,t0,d,g){try{const o=actx.createOscillator(),k=actx.createGain(),t=actx.currentTime+t0;o.frequency.value=f;k.gain.setValueAtTime(g,t);k.gain.setValueAtTime(g,t+d-.05);k.gain.linearRampToValueAtTime(0,t+d);o.connect(k);k.connect(actx.destination);o.start(t);o.stop(t+d+.01)}catch(e){}}
 function beepEnd(){ctx();[0,.35,.7].forEach((t,i)=>tone(i===2?1100:880,t+.03,.22,.5));buzz([250,100,250,100,400])}
 function beepWarn(){ctx();tone(1800,.03,.45,.7);buzz(120)}
 function startRest(s){ctx();wake();rest={end:Date.now()+s*1000,len:s,warned:false};S.cfg.len=s;save();tick()}
-function tick(){$("wt").textContent=fmt(elapsed());$("ws").textContent=S.wk.start?"❚❚ Пауза":(S.wk.acc?"▶ Далі":"▶ Старт");
+function tick(){if(hold){const x=$("swt");if(x)x.textContent=((Date.now()-hold)/1000).toFixed(1)}$("wt").textContent=fmt(elapsed());$("ws").textContent=S.wk.start?"❚❚ Пауза":(S.wk.acc?"▶ Далі":"▶ Старт");
 const left=rest.end-Date.now();if(rest.end&&!rest.warned&&left>0&&left<=10000&&rest.len>10){rest.warned=true;beepWarn()}
 if(rest.end&&left<=0){rest.end=0;beepEnd()}const r=$("rt");r.textContent=rest.end?fmt(left,1):"REST";r.classList.toggle("on",!!rest.end);$("au").classList.toggle("on",!!S.cfg.auto);$("au").textContent=S.cfg.auto?"Авто ✓":"Авто";document.body.classList.toggle("run",cur===today&&!!S.wk.start)}
 $("ws").onclick=()=>{if(S.wk.start){S.wk.acc+=Date.now()-S.wk.start;S.wk.start=null;S.wk.stopped=true;rest.end=0;save();tick()}else{S.wk.start=Date.now();S.wk.stopped=false;wake();save();if(view==="hist"){view="train";render()}tick()}};
@@ -124,16 +125,25 @@ $("rs").onclick=()=>{rest.end=0;tick()};$("au").onclick=()=>{S.cfg.auto=!S.cfg.a
 document.addEventListener("click",e=>{if(e.target.closest("button"))buzz(12)},true);
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2200)}
 /* training screen: one exercise at a time */
+function holdToggle(b){const e=planFor(cur)[tab].e[idx];
+if(!hold){hold=Date.now();rest.end=0;if(cur===today&&!S.wk.stopped&&!S.wk.start&&!S.wk.acc){S.wk.start=Date.now();wake();save()}b.textContent="■";b.classList.add("on");tick();return}
+const t=Math.round((Date.now()-hold)/1000);hold=0;b.textContent="▶";b.classList.remove("on");
+const d=dr()[e.id]||(dr()[e.id]={s:[],r:[],note:""});let i=-1;for(let k=0;k<e.s;k++){if(d.s[k]===undefined||d.s[k]===null||d.s[k]===""){i=k;break}}
+if(t<1){toast("Занадто коротко");return}
+if(i<0){toast("Усі підходи заповнені: "+t+" с");return}
+d.s[i]=String(t);const vv=$("v"+i);if(vv){vv.textContent=t;vv.classList.remove("ph")}save();toast("Підхід "+(i+1)+": "+t+" с");
+if(cur===today&&!S.wk.stopped&&S.cfg.auto)startRest(S.cfg.len)}
 function renderEx(){const P=planFor(cur)[tab],E=P.e;idx=Math.min(Math.max(idx,0),E.length-1);const e=E[idx],d=dr()[e.id]||{s:[],r:[],note:""},l=last(e.id),i0=e.n.indexOf(" (");
 const mn=i0>0?e.n.slice(0,i0):e.n,sb=i0>0?e.n.slice(i0+2,-1):"";
 let h=`<div class="dt"><input type="date" id="dd" value="${cur}"><span>${P.n}</span></div><div class="cnt">Вправа ${idx+1} з ${E.length}</div><h1>${esc(mn)}</h1>${sb?`<div class="sub">${esc(sb)}</div>`:""}<div class="tg">${esc(e.t)}</div>`;
-h+=`<div class="vr"><button id="tb" aria-expanded="false">Техніка</button></div>`;
+h+=`<div class="vr"><button id="tb" aria-expanded="false">Техніка</button>${e.u==="с"?`<div class="sw"><span id="swt">0.0</span><button id="swb" aria-label="Секундомір підходу">▶</button></div>`:""}</div>`;
 h+=`<div id="tx" hidden><p class="ds">${esc(e.d||"")}</p><div class="vr">${(e.v||[]).map((v,i)=>`<a class="vb" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener noreferrer" aria-label="Відео ${i+1}">${i+1}</a>`).join("")}</div>${[["Старт",e.h.s],["Рух",e.h.m],["Помилки",e.h.e],["Легше",e.h.l],["Складніше",e.h.g],["Обережно",e.h.c]].filter(x=>x[1]).map(x=>`<p><b>${x[0]}:</b> ${esc(x[1])}</p>`).join("")}</div>`;
 h+=`<div class="last">Минулого разу: ${l?esc(lastLine(l,e)):"ще немає запису"}</div>`;
 for(let i=0;i<e.s;i++){const v=d.s[i],ph=l&&l.s[i]!==""&&l.s[i]!=null?l.s[i]:"—",r=(d.r||[])[i]??"";h+=`<div class="sr"><b>${i+1}</b><button data-a="m" data-i="${i}" aria-label="Мінус">−</button><div class="v${v?"":" ph"}" id="v${i}">${v?v:ph}</div><button data-a="p" data-i="${i}" aria-label="Плюс">+</button><button class="rir r${r}" data-a="r" data-i="${i}">${r===""?"RIR":"RIR "+r}</button></div>`}
 h+=`<input id="nt" placeholder="Нотатка" value="${esc(d.note||"")}">`;$("main").innerHTML=h;$("pv").disabled=idx===0;$("nx").disabled=idx===E.length-1}
 $("main").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
 if(b.id==="tb"){const t=$("tx");if(t){t.hidden=!t.hidden;b.setAttribute("aria-expanded",String(!t.hidden));b.classList.toggle("on",!t.hidden)}return}
+if(b.id==="swb"){holdToggle(b);return}
 const a=b.dataset.a;if(!a||view!=="train")return;const i=+b.dataset.i,e=planFor(cur)[tab].e[idx],d=dr()[e.id]||(dr()[e.id]={s:[],r:[],note:""});d.r=d.r||[];
 if(a==="r"){const o=["","3","2","1","0"],n=o[(o.indexOf(d.r[i]??"")+1)%o.length];d.r[i]=n;b.className="rir r"+n;b.textContent=n===""?"RIR":"RIR "+n;save();return}
 if(d.s[i]===undefined||d.s[i]===""||d.s[i]===null){const l=last(e.id);let v=l&&l.s[i]!==""&&l.s[i]!=null?l.s[i]:null;if(v==null&&l)v=l.s.find(x=>x!==""&&x!=null);if(v==null)v=e.u==="с"?20:8;d.s[i]=String(v);
@@ -219,7 +229,7 @@ $("bs").onclick=()=>{const n=id=>{const v=parseFloat($(id).value.replace(",","."
 if(e.w==null&&e.wa==null&&e.ne==null){toast("Впишіть хоча б одне значення");return}
 const o=S.body.find(x=>x.date===e.date);if(o)["w","wa","ne"].forEach(k=>{if(e[k]==null)e[k]=o[k]});
 S.body=S.body.filter(x=>x.date!==e.date);S.body.push(e);S.body.sort((a,c)=>a.date<c.date?-1:a.date>c.date?1:0);save();toast("Замір збережено");hBody()}}
-function hCopy(){$("hv").innerHTML=`<div class="dv"><b>Копія журналу</b><div class="row2"><button id="fsv" class="pri">Зберегти у файл</button><button id="fsh">Поділитися</button></div><label class="fl">Відкрити з файлу<input type="file" id="fin"></label><details><summary>Відновити вставленим текстом</summary><textarea id="fpt" rows="4" placeholder="Вставте вміст файлу"></textarea><button id="fpb" class="wide">Відновити з тексту</button></details><p class="dm" id="dm"></p><p class="mut">Версія застосунку: 10</p></div><div class="dv"><b>Звіт за період</b><div class="dt2"><label>Від<input type="date" id="xf" value="${xf}" max="${today}"></label><label>До<input type="date" id="xt" value="${xt}" max="${today}"></label></div><button id="xc" class="pri wide">Копіювати</button><textarea id="xo" readonly rows="9"></textarea></div>`;
+function hCopy(){$("hv").innerHTML=`<div class="dv"><b>Копія журналу</b><div class="row2"><button id="fsv" class="pri">Зберегти у файл</button><button id="fsh">Поділитися</button></div><label class="fl">Відкрити з файлу<input type="file" id="fin"></label><details><summary>Відновити вставленим текстом</summary><textarea id="fpt" rows="4" placeholder="Вставте вміст файлу"></textarea><button id="fpb" class="wide">Відновити з тексту</button></details><p class="dm" id="dm"></p><p class="mut">Версія застосунку: 11</p></div><div class="dv"><b>Звіт за період</b><div class="dt2"><label>Від<input type="date" id="xf" value="${xf}" max="${today}"></label><label>До<input type="date" id="xt" value="${xt}" max="${today}"></label></div><button id="xc" class="pri wide">Копіювати</button><textarea id="xo" readonly rows="9"></textarea></div>`;
 $("fsv").onclick=fileSave;$("fsh").onclick=fileShare;
 $("fin").onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(f)fileOpen(f);else dmsg("Файл не вибрано.")};
 $("fpb").onclick=()=>{const t=$("fpt").value.trim();if(!t){dmsg("Спочатку вставте текст у поле.");return}applyBackupText(t,"")};
@@ -227,7 +237,7 @@ const o=$("xo"),upd=()=>{o.value=genText()};upd();
 $("xf").onchange=ev=>{if(ev.target.value){xf=ev.target.value;upd()}};$("xt").onchange=ev=>{if(ev.target.value){xt=ev.target.value;upd()}};
 $("xc").onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(o.value);ok=true}catch(e){o.focus();o.select();try{ok=document.execCommand("copy")}catch(_){}}toast(ok?"Скопійовано":"Виділено, скопіюйте вручну")};
 dmsg(dmT||(S.cfg.lastFile?"Остання копія: "+new Date(S.cfg.lastFile).toLocaleString("uk-UA"):"Файл копії ще не створювався."))}
-function render(){$("nav").innerHTML=[1,2,3,4].map(i=>`<button data-d="${i}" class="${view==="train"&&tab===i?"on":""}">Д${i}</button>`).join("")+`<button data-d="h" class="${view==="hist"?"on":""}">Історія</button>`;
+function render(){hold=0;$("nav").innerHTML=[1,2,3,4].map(i=>`<button data-d="${i}" class="${view==="train"&&tab===i?"on":""}">Д${i}</button>`).join("")+`<button data-d="h" class="${view==="hist"?"on":""}">Історія</button>`;
 $("nb").style.display=view==="hist"?"none":"grid";view==="hist"?renderHist():renderEx();window.scrollTo(0,0)}
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 render();tick();setInterval(tick,250);
